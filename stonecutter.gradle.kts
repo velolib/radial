@@ -2,7 +2,7 @@
 // The mod itself is built by build.gradle.kts, once per version
 plugins {
     id("dev.kikugie.stonecutter")
-    id("com.diffplug.spotless") version "8.9.0"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 // The version currently present in src/. Switch it with the "Set active project to ..." tasks,

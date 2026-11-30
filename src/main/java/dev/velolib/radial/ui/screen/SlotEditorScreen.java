@@ -267,8 +267,15 @@ public class SlotEditorScreen extends Screen {
         int iconY = (nameField != null) ? nameField.getY() - SLOT_SIZE - 20 : height / 2 - 110;
 
         // Draw background slot
-        graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED, SlotRenderHelper.SLOT_TEXTURE, centerX - 13, iconY, SLOT_SIZE, SLOT_SIZE);
+        if (RadialConfig.INSTANCE.drawSlotBackgrounds) {
+            graphics.blitSprite(
+                    RenderPipelines.GUI_TEXTURED,
+                    SlotRenderHelper.SLOT_TEXTURE,
+                    centerX - 13,
+                    iconY,
+                    SLOT_SIZE,
+                    SLOT_SIZE);
+        }
 
         SlotRenderHelper.renderSlotIcon(graphics, slot, centerX - 13, iconY, 255);
 

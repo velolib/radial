@@ -56,6 +56,7 @@ public class RadialConfig {
     public Color borderColor = new Color(0x99FFE7B0, true);
     public Color highlightBorderColor = new Color(0x99FFE7B0, true);
     public boolean showActivationZone = true;
+    public boolean drawSlotBackgrounds = true;
     public boolean drawOuterBorders = true;
     public boolean drawSectorBorders = true;
     public float sectorBorderWidth = 1.5f;

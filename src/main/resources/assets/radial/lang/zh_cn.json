@@ -141,6 +141,9 @@
   "screen.radial.config.show_activation_zone": "绘制菜单背景",
   "screen.radial.config.show_activation_zone.tooltip": "在物品槽位后方渲染可见的背景环形和扇区颜色。",
 
+  "screen.radial.config.draw_slot_backgrounds": "绘制槽位背景",
+  "screen.radial.config.draw_slot_backgrounds.tooltip": "在每个图标后方绘制槽位边框。如果与你的资源包不搭配，可以将其关闭。",
+
   "screen.radial.config.draw_outer_borders": "绘制内外边框",
   "screen.radial.config.draw_outer_borders.tooltip": "沿可见径向菜单的内边缘和外边缘绘制弧形强调边框。",
 

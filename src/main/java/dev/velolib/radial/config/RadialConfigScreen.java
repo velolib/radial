@@ -174,6 +174,16 @@ public class RadialConfigScreen {
                                         .controller(BooleanControllerBuilder::create)
                                         .build())
                                 .option(Option.<Boolean>createBuilder()
+                                        .name(Component.translatable("screen.radial.config.draw_slot_backgrounds"))
+                                        .description(OptionDescription.of(Component.translatable(
+                                                "screen.radial.config.draw_slot_backgrounds.tooltip")))
+                                        .binding(
+                                                true,
+                                                () -> config.drawSlotBackgrounds,
+                                                v -> config.drawSlotBackgrounds = v)
+                                        .controller(BooleanControllerBuilder::create)
+                                        .build())
+                                .option(Option.<Boolean>createBuilder()
                                         .name(Component.translatable("screen.radial.config.draw_outer_borders"))
                                         .description(OptionDescription.of(Component.translatable(
                                                 "screen.radial.config.draw_outer_borders.tooltip")))
@@ -452,6 +462,10 @@ public class RadialConfigScreen {
 
                 PREVIEW_RENDERER.renderSector(graphics, cx, cy, slotAngle, hoverPush, highlighted, 1.0F, 2.0F);
             }
+        }
+
+        if (!config.drawSlotBackgrounds) {
+            return;
         }
 
         for (int i = 0; i < count; i++) {

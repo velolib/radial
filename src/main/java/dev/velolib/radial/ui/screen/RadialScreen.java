@@ -249,23 +249,25 @@ public class RadialScreen extends Screen {
             int color = (revealAlpha << 24) | 0xFFFFFF;
             int drawOffset = -SLOT_SIZE / 2;
 
-            graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
-                    SlotRenderHelper.SLOT_TEXTURE,
-                    drawOffset,
-                    drawOffset,
-                    SLOT_SIZE,
-                    SLOT_SIZE,
-                    color);
-            if (i == hoveredSlot) {
+            if (config.drawSlotBackgrounds) {
                 graphics.blitSprite(
                         RenderPipelines.GUI_TEXTURED,
-                        SlotRenderHelper.SELECTION_TEXTURE,
+                        SlotRenderHelper.SLOT_TEXTURE,
                         drawOffset,
                         drawOffset,
                         SLOT_SIZE,
                         SLOT_SIZE,
                         color);
+                if (i == hoveredSlot) {
+                    graphics.blitSprite(
+                            RenderPipelines.GUI_TEXTURED,
+                            SlotRenderHelper.SELECTION_TEXTURE,
+                            drawOffset,
+                            drawOffset,
+                            SLOT_SIZE,
+                            SLOT_SIZE,
+                            color);
+                }
             }
 
             if (isSubmenu() && i == 0) {

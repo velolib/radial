@@ -141,6 +141,9 @@
   "screen.radial.config.show_activation_zone": "Draw Menu Background",
   "screen.radial.config.show_activation_zone.tooltip": "Renders the visible background ring and sector colors behind the item slots.",
 
+  "screen.radial.config.draw_slot_backgrounds": "Draw Slot Backgrounds",
+  "screen.radial.config.draw_slot_backgrounds.tooltip": "Draws the slot frame behind each icon. Turn this off if it doesn't match your resource pack.",
+
   "screen.radial.config.draw_outer_borders": "Draw Inner & Outer Borders",
   "screen.radial.config.draw_outer_borders.tooltip": "Draws the curved accent borders along the inside and outside edges of the visible radial menu.",
 

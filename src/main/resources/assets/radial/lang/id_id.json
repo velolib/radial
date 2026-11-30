@@ -141,6 +141,9 @@
   "screen.radial.config.show_activation_zone": "Gambar Latar Belakang Menu",
   "screen.radial.config.show_activation_zone.tooltip": "Menampilkan cincin latar belakang dan warna sektor yang terlihat di belakang slot item.",
 
+  "screen.radial.config.draw_slot_backgrounds": "Gambar Latar Slot",
+  "screen.radial.config.draw_slot_backgrounds.tooltip": "Menampilkan bingkai slot di belakang setiap ikon. Matikan jika tidak cocok dengan paket sumber daya Anda.",
+
   "screen.radial.config.draw_outer_borders": "Gambar Batas Dalam & Luar",
   "screen.radial.config.draw_outer_borders.tooltip": "Menggambar batas aksen melengkung di sepanjang tepi dalam dan luar menu radial yang terlihat.",
 

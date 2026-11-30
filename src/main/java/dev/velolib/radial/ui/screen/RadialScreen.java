@@ -52,6 +52,9 @@ public class RadialScreen extends Screen {
     private int currentSlotCount;
     private int hoveredSlot = -1;
 
+    // Toggle mode ignores the hotkey until it's let go, so holding it down doesn't close the menu
+    private boolean hotkeyReleased = false;
+
     private double revealElapsedSeconds = 0.0;
     private double menuElapsedSeconds = 0.0;
     private long lastNano;
@@ -145,21 +148,13 @@ public class RadialScreen extends Screen {
 
         // 1. Check Key Release
         if (!RadialClient.isPhysicallyDown(KeyMappingHelper.getBoundKeyOf(RadialClient.OPEN_RADIAL))) {
-            if (mode == RadialConfig.ActivationMode.RELEASE || mode == RadialConfig.ActivationMode.SCROLL_RELEASE) {
-                if (hoveredSlot != -1) {
-                    if (isSubmenu() && hoveredSlot == 0) {
-                        onClose();
-                        return;
-                    }
-                    RadialSlot slot = getTargetSlot(hoveredSlot);
-                    if (slot != null && slot.mode.activateOnRelease()) {
-                        performAction(slot);
-                        return;
-                    }
-                }
+            if (config.toggleMenu) {
+                // Toggle mode waits for the next press instead, see keyPressed and mouseClicked
+                hotkeyReleased = true;
+            } else {
+                releaseHotkey();
+                return;
             }
-            onClose();
-            return;
         }
 
         // 2. Timing
@@ -371,6 +366,28 @@ public class RadialScreen extends Screen {
         }
     }
 
+    /**
+     * Activates the hovered slot in the release modes and closes the menu. Runs when the hotkey is let go,
+     * or when it's pressed again in toggle mode.
+     */
+    private void releaseHotkey() {
+        RadialConfig.ActivationMode mode = RadialConfig.INSTANCE.activationMode;
+        if (mode == RadialConfig.ActivationMode.RELEASE || mode == RadialConfig.ActivationMode.SCROLL_RELEASE) {
+            if (hoveredSlot != -1) {
+                if (isSubmenu() && hoveredSlot == 0) {
+                    onClose();
+                    return;
+                }
+                RadialSlot slot = getTargetSlot(hoveredSlot);
+                if (slot != null && slot.mode.activateOnRelease()) {
+                    performAction(slot);
+                    return;
+                }
+            }
+        }
+        onClose();
+    }
+
     private void performAction(RadialSlot slot) {
         slot.mode.performAction(slot, new SlotActionContext() {
             @Override
@@ -451,6 +468,13 @@ public class RadialScreen extends Screen {
 
     @Override
     public boolean mouseClicked(@NonNull MouseButtonEvent click, boolean doubled) {
+        // Toggle mode closes on the next hotkey press. The lock keeps it from opening again right away
+        if (RadialConfig.INSTANCE.toggleMenu && hotkeyReleased && RadialClient.OPEN_RADIAL.matchesMouse(click)) {
+            RadialClient.lockKey();
+            releaseHotkey();
+            return true;
+        }
+
         if (hoveredSlot != -1) {
             if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 if (isSubmenu() && hoveredSlot == 0) {
@@ -486,6 +510,13 @@ public class RadialScreen extends Screen {
 
     @Override
     public boolean keyPressed(net.minecraft.client.input.@NonNull KeyEvent event) {
+        // Toggle mode closes on the next hotkey press. The lock keeps it from opening again right away
+        if (RadialConfig.INSTANCE.toggleMenu && hotkeyReleased && RadialClient.OPEN_RADIAL.matches(event)) {
+            RadialClient.lockKey();
+            releaseHotkey();
+            return true;
+        }
+
         // 1. Check if the "Back" key was pressed
         if (RadialClient.BACK_KEY.matches(event)) {
             if (isSubmenu()) {

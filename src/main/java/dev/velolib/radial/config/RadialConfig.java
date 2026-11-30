@@ -69,6 +69,7 @@ public class RadialConfig {
     public boolean enableHoverAnimation = true;
     public int hoverAnimationDurationMs = 120;
     public ActivationMode activationMode = ActivationMode.CLICK;
+    public boolean toggleMenu = false;
     public boolean resetCursorOnSubmenu = false;
 
     public List<RadialSlot> slots = new ArrayList<>();

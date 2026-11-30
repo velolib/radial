@@ -192,16 +192,20 @@ public class RadialClient implements ClientModInitializer {
                 RadialScreen.prepareRenderer();
                 sectorTexturesPrepared = true;
             }
-            if (OPEN_RADIAL.isDown()) {
+            boolean clicked = false;
+            while (OPEN_RADIAL.consumeClick()) {
+                clicked = true;
+            }
+
+            // In toggle mode a press that was released within the same tick still counts, some mouse
+            // side buttons only send those
+            if (OPEN_RADIAL.isDown() || (RadialConfig.INSTANCE.toggleMenu && clicked)) {
                 if (!keyLocked && client.gui.screen() == null) {
                     client.gui.setScreen(new RadialScreen());
                 }
             } else {
                 keyLocked = false;
             }
-
-            //noinspection StatementWithEmptyBody
-            while (OPEN_RADIAL.consumeClick()) {}
 
             while (STOP_MACROS.consumeClick()) {
                 int stopped = MacroExecutor.cancelAll();

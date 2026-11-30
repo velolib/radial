@@ -184,6 +184,9 @@
   "screen.radial.config.activation_mode.scroll_click": "Scroll + Click",
   "screen.radial.config.activation_mode.scroll_release": "Scroll + Release",
 
+  "screen.radial.config.toggle_menu": "Toggle Menu",
+  "screen.radial.config.toggle_menu.tooltip": "Press the hotkey once to open the menu and again to close it, instead of holding it down. In the release modes, the second press activates the selected slot.\n\nTurn this on if the menu closes right away when bound to a mouse side button.",
+
   "screen.radial.config.reset_cursor_on_submenu": "Reset Cursor on Submenu",
   "screen.radial.config.reset_cursor_on_submenu.tooltip": "Resets the cursor to the center of the screen when opening a submenu.",
 

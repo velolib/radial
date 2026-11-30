@@ -184,6 +184,9 @@
   "screen.radial.config.activation_mode.scroll_click": "Scroll + Klik",
   "screen.radial.config.activation_mode.scroll_release": "Scroll + Lepas",
 
+  "screen.radial.config.toggle_menu": "Menu Toggle",
+  "screen.radial.config.toggle_menu.tooltip": "Tekan hotkey sekali untuk membuka menu dan sekali lagi untuk menutupnya, tanpa perlu menahannya. Pada mode lepas, tekanan kedua mengaktifkan slot yang dipilih.\n\nAktifkan ini jika menu langsung tertutup saat diatur ke tombol samping mouse.",
+
   "screen.radial.config.reset_cursor_on_submenu": "Atur Ulang Kursor pada Submenu",
   "screen.radial.config.reset_cursor_on_submenu.tooltip": "Mengatur ulang kursor ke tengah layar saat membuka submenu.",
 

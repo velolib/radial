@@ -289,6 +289,13 @@ public class RadialConfigScreen {
                                                 .formatValue(RadialConfig.ActivationMode::getDisplayName))
                                         .build())
                                 .option(Option.<Boolean>createBuilder()
+                                        .name(Component.translatable("screen.radial.config.toggle_menu"))
+                                        .description(OptionDescription.of(
+                                                Component.translatable("screen.radial.config.toggle_menu.tooltip")))
+                                        .binding(false, () -> config.toggleMenu, v -> config.toggleMenu = v)
+                                        .controller(BooleanControllerBuilder::create)
+                                        .build())
+                                .option(Option.<Boolean>createBuilder()
                                         .name(Component.translatable("screen.radial.config.reset_cursor_on_submenu"))
                                         .description(OptionDescription.of(Component.translatable(
                                                 "screen.radial.config.reset_cursor_on_submenu.tooltip")))

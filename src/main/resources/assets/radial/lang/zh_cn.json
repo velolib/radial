@@ -184,6 +184,9 @@
   "screen.radial.config.activation_mode.scroll_click": "滚轮 + 点击",
   "screen.radial.config.activation_mode.scroll_release": "滚轮 + 释放",
 
+  "screen.radial.config.toggle_menu": "切换式菜单",
+  "screen.radial.config.toggle_menu.tooltip": "按一次热键打开菜单，再按一次关闭，无需一直按住。在释放模式下，第二次按下会激活所选槽位。\n\n如果绑定到鼠标侧键时菜单会立即关闭，请开启此选项。",
+
   "screen.radial.config.reset_cursor_on_submenu": "打开子菜单时重置光标",
   "screen.radial.config.reset_cursor_on_submenu.tooltip": "打开子菜单时将光标重置到屏幕中心。",
 

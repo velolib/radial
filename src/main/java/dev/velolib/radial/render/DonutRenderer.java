@@ -3,6 +3,8 @@ package dev.velolib.radial.render;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.velolib.radial.RadialClient;
 import dev.velolib.radial.config.RadialConfig;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -10,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -24,7 +27,7 @@ import net.minecraft.util.Mth;
  * <b>Key Features:</b>
  * <ul>
  *     <li><b>Asynchronous Generation:</b> Texture math is offloaded to a background thread to prevent client stuttering.</li>
- *     <li><b>Texture Caching:</b> Regenerates only when configuration or geometry changes.</li>
+ *     <li><b>Texture Caching:</b> Keeps the textures of every slot count, and regenerates only when configuration or geometry changes.</li>
  *     <li><b>Supersampled Anti-Aliasing (SSAA):</b> Ensures smooth, curved edges at any resolution using a 2x2 sub-pixel grid.</li>
  * </ul>
  */
@@ -36,11 +39,17 @@ public class DonutRenderer implements AutoCloseable {
 
     private final String idSuffix;
 
-    private DynamicTexture baseTexture;
-    private DynamicTexture hotTexture;
+    /**
+     * Generated textures for each slot count, so switching between menus of different sizes (e.g. into
+     * a submenu and back) only builds them once. Only touched on the main thread.
+     */
+    private final Map<Integer, SectorTextures> textures = new HashMap<>();
 
-    private Identifier baseTexId;
-    private Identifier hotTexId;
+    // The slot count that's currently drawn
+    private int currentCount = -1;
+
+    // Bumped whenever anything but the slot count changes, which outdates every cached texture
+    private int settingsVersion = 0;
 
     /**
      * Tracks the current active background generation task.
@@ -58,8 +67,11 @@ public class DonutRenderer implements AutoCloseable {
      */
     private volatile boolean generating = false;
 
+    // Slot count and settings version of the newest generation request
+    private int generatingCount = -1;
+    private int generatingVersion = -1;
+
     // Cached geometry/configuration to detect when a regeneration is required.
-    private int lastCount = -1;
     private float lastInner = -1.0f;
     private float lastOuter = -1.0f;
     private float lastGap = -1.0f;
@@ -74,9 +86,16 @@ public class DonutRenderer implements AutoCloseable {
     private int lastBorderColor = -1;
     private int lastHighlightBorderColor = -1;
 
-    // Size of the currently registered textures. Only touched on the main thread, since a newer
-    // generation may already be running at a different size.
-    private int texSize = 0;
+    /**
+     * The registered sector textures of one slot count.
+     */
+    private record SectorTextures(Identifier baseTexId, Identifier hotTexId, int texSize, int settingsVersion) {
+        void release() {
+            TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+            textureManager.release(baseTexId);
+            textureManager.release(hotTexId);
+        }
+    }
 
     public DonutRenderer(String idSuffix) {
         this.idSuffix = idSuffix;
@@ -104,10 +123,7 @@ public class DonutRenderer implements AutoCloseable {
             return;
         }
 
-        boolean missingTextures = (baseTexture == null || hotTexture == null) && !generating;
-        boolean needsRegeneration = missingTextures
-                || lastCount != count
-                || lastInner != inner
+        boolean settingsChanged = lastInner != inner
                 || lastOuter != outer
                 || lastGap != config.sectorGap
                 || lastResScale != resScale
@@ -120,28 +136,47 @@ public class DonutRenderer implements AutoCloseable {
                 || lastBorderColor != config.borderColor.getRGB()
                 || lastHighlightBorderColor != config.highlightBorderColor.getRGB();
 
-        if (!needsRegeneration) {
+        if (settingsChanged) {
+            settingsVersion++;
+            // The drawn textures stay on screen until their replacements are ready, the rest is outdated
+            releaseTexturesExcept(count);
+
+            lastInner = inner;
+            lastOuter = outer;
+            lastGap = config.sectorGap;
+            lastResScale = resScale;
+            lastTexSize = requiredTexSize;
+            lastDrawSectorBorders = config.drawSectorBorders;
+            lastSectorBorderWidth = config.sectorBorderWidth;
+            lastDrawOuterBorders = config.drawOuterBorders;
+            lastBackgroundColor = config.backgroundColor.getRGB();
+            lastActivationColor = config.activationColor.getRGB();
+            lastBorderColor = config.borderColor.getRGB();
+            lastHighlightBorderColor = config.highlightBorderColor.getRGB();
+        }
+
+        currentCount = count;
+
+        SectorTextures cached = textures.get(count);
+        if (cached != null && cached.settingsVersion() == settingsVersion) {
+            return;
+        }
+        if (generating && generatingCount == count && generatingVersion == settingsVersion) {
             return;
         }
 
-        // Old slices have the wrong width for a new count, so they can't stay on screen while the new
+        // Slices of another count have the wrong width, so they can't stay on screen while the new
         // ones build in the background (they overlap), and hiding them flashes an empty ring: build now.
-        boolean sync = lastCount != count && baseTexture != null && hotTexture != null;
+        boolean sync = cached == null && !textures.isEmpty();
         regenerateTextures(requiredTexSize, count, inner, outer, resScale, config, sync);
+    }
 
-        lastCount = count;
-        lastInner = inner;
-        lastOuter = outer;
-        lastGap = config.sectorGap;
-        lastResScale = resScale;
-        lastTexSize = requiredTexSize;
-        lastDrawSectorBorders = config.drawSectorBorders;
-        lastSectorBorderWidth = config.sectorBorderWidth;
-        lastDrawOuterBorders = config.drawOuterBorders;
-        lastBackgroundColor = config.backgroundColor.getRGB();
-        lastActivationColor = config.activationColor.getRGB();
-        lastBorderColor = config.borderColor.getRGB();
-        lastHighlightBorderColor = config.highlightBorderColor.getRGB();
+    private void releaseTexturesExcept(int count) {
+        textures.entrySet().removeIf(entry -> {
+            if (entry.getKey() == count) return false;
+            entry.getValue().release();
+            return true;
+        });
     }
 
     /**
@@ -169,7 +204,8 @@ public class DonutRenderer implements AutoCloseable {
             boolean highlighted,
             float ease,
             float resScale) {
-        if (baseTexture == null || hotTexture == null || baseTexId == null || hotTexId == null) {
+        SectorTextures current = textures.get(currentCount);
+        if (current == null) {
             return;
         }
 
@@ -184,8 +220,9 @@ public class DonutRenderer implements AutoCloseable {
         graphics.pose().translate(push * clampedEase, 0);
         graphics.pose().scale(clampedEase / resScale, clampedEase / resScale);
 
+        int texSize = current.texSize();
         int offset = -texSize / 2;
-        Identifier texture = highlighted ? hotTexId : baseTexId;
+        Identifier texture = highlighted ? current.hotTexId() : current.baseTexId();
         int alpha = Mth.clamp((int) (clampedEase * 255.0f + 0.5f), 0, 255);
 
         graphics.blit(
@@ -215,7 +252,10 @@ public class DonutRenderer implements AutoCloseable {
     private void regenerateTextures(
             int targetTexSize, int count, float inner, float outer, float resScale, RadialConfig config, boolean sync) {
         final long currentGenId = ++this.generationId;
+        final int version = this.settingsVersion;
         this.generating = true;
+        this.generatingCount = count;
+        this.generatingVersion = version;
 
         final int bgColor = config.backgroundColor.getRGB();
         final int borderColor = config.borderColor.getRGB();
@@ -266,18 +306,17 @@ public class DonutRenderer implements AutoCloseable {
                 return;
             }
 
-            if (this.baseTexture != null) this.baseTexture.close();
-            if (this.hotTexture != null) this.hotTexture.close();
+            // Registering under the same IDs closes this count's outdated textures
+            Identifier baseTexId =
+                    Identifier.fromNamespaceAndPath("radial", "sector_base_" + this.idSuffix + "_" + count);
+            Identifier hotTexId =
+                    Identifier.fromNamespaceAndPath("radial", "sector_hot_" + this.idSuffix + "_" + count);
 
-            this.texSize = targetTexSize;
-            this.baseTexId = Identifier.fromNamespaceAndPath("radial", "sector_base_" + this.idSuffix);
-            this.hotTexId = Identifier.fromNamespaceAndPath("radial", "sector_hot_" + this.idSuffix);
+            TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+            textureManager.register(baseTexId, new DynamicTexture(baseTexId::toString, images[0]));
+            textureManager.register(hotTexId, new DynamicTexture(hotTexId::toString, images[1]));
 
-            this.baseTexture = new DynamicTexture(this.baseTexId::toString, images[0]);
-            this.hotTexture = new DynamicTexture(this.hotTexId::toString, images[1]);
-
-            Minecraft.getInstance().getTextureManager().register(this.baseTexId, this.baseTexture);
-            Minecraft.getInstance().getTextureManager().register(this.hotTexId, this.hotTexture);
+            this.textures.put(count, new SectorTextures(baseTexId, hotTexId, targetTexSize, version));
             this.generating = false;
         };
 
@@ -504,18 +543,10 @@ public class DonutRenderer implements AutoCloseable {
      */
     @Override
     public void close() {
-        if (baseTexId != null) Minecraft.getInstance().getTextureManager().release(baseTexId);
-        if (hotTexId != null) Minecraft.getInstance().getTextureManager().release(hotTexId);
+        textures.values().forEach(SectorTextures::release);
+        textures.clear();
+        currentCount = -1;
 
-        if (baseTexture != null) baseTexture.close();
-        if (hotTexture != null) hotTexture.close();
-
-        baseTexId = null;
-        hotTexId = null;
-        baseTexture = null;
-        hotTexture = null;
-
-        lastCount = -1;
         lastInner = -1.0f;
         lastOuter = -1.0f;
         lastGap = -1.0f;
@@ -528,7 +559,6 @@ public class DonutRenderer implements AutoCloseable {
         lastActivationColor = -1;
         lastBorderColor = -1;
         lastHighlightBorderColor = -1;
-        texSize = 0;
 
         generationId++;
         generating = false;

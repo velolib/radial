@@ -1,7 +1,7 @@
 # Shared and per-version build properties, see https://stonecutter.kikugie.dev/wiki/config/properties
 # Gradle options stay in gradle.properties
 mod.id = "radial"
-mod.version = "3.2.2"
+mod.version = "3.3.0"
 mod.group = "dev.velolib.radial"
 
 # check these on https://fabricmc.net/develop

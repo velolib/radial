@@ -3,6 +3,7 @@
 plugins {
     // Applies the correct Loom variant for the Minecraft version
     id("dev.kikugie.loom-back-compat")
+    id("me.modmuss50.mod-publish-plugin")
     `maven-publish`
 }
 
@@ -137,6 +138,27 @@ tasks {
         // loomx.modJar is the jar task of the applied Loom variant
         from(loomx.modJar.flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.dir("libs"))
+    }
+}
+
+// Publishes the jar to Modrinth, see .github/workflows/build.yml.
+// Without a token it's a dry run, which only prints what would be uploaded
+publishMods {
+    file = loomx.modJar.flatMap { it.archiveFile }
+    displayName = "Radial v${property("mod.version")} for Minecraft ${sc.current.version}"
+    version = project.version.toString()
+    changelog = providers.environmentVariable("CHANGELOG").orElse("")
+    type = if (providers.environmentVariable("PRERELEASE").orNull == "true") BETA else STABLE
+    modLoaders.add("fabric")
+    dryRun = providers.environmentVariable("MODRINTH_TOKEN").orNull == null
+
+    modrinth {
+        projectId = "g52fu7eA"
+        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        minecraftVersions.add(sc.current.version)
+
+        requires("fabric-api")
+        optional("yacl", "modmenu")
     }
 }
 

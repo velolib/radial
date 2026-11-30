@@ -3,6 +3,7 @@
 plugins {
     id("dev.kikugie.stonecutter")
     id("com.diffplug.spotless") version "8.12.0"
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1" apply false
 }
 
 // The version currently present in src/. Switch it with the "Set active project to ..." tasks,

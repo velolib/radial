@@ -34,7 +34,10 @@ public class ShortcutRegistry {
                 Identifier.fromNamespaceAndPath("radial", "options"),
                 new ShortcutEntry(Component.translatable("menu.options"), (parent) -> {
                     Minecraft client = Minecraft.getInstance();
+                    //? if >=26.3 || <26.1 {
                     client.gui.setScreen(new OptionsScreen(parent, client.options));
+                    //?} else
+                    /*client.gui.setScreen(new OptionsScreen(parent, client.options, true));*/
                 }));
 
         // Video Settings

@@ -74,7 +74,7 @@ public class ShortcutSelectionScreen extends Screen {
 
         addRenderableWidget(shortcutList);
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), _ -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), btn -> onClose())
                 .bounds(width / 2 - 100, height - 28, 200, 20)
                 .build());
 

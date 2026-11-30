@@ -42,8 +42,8 @@ public final class MacroExecutor {
     private MacroExecutor() {}
 
     public static void init() {
-        ClientTickEvents.END_CLIENT_TICK.register(_ -> tick());
-        ClientPlayConnectionEvents.DISCONNECT.register((_, _) -> cancelAll());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> cancelAll());
     }
 
     /**

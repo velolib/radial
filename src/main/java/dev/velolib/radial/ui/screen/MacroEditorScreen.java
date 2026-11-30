@@ -61,7 +61,7 @@ public class MacroEditorScreen extends Screen implements MacroActionList.Dropdow
         this.actionList.setScrollAmount(previousScroll);
         this.addRenderableWidget(this.actionList);
 
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.radial.editor.save"), _ -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.radial.editor.save"), btn -> {
                     this.isSaved = true;
                     this.onClose();
                 })
@@ -70,7 +70,7 @@ public class MacroEditorScreen extends Screen implements MacroActionList.Dropdow
                 .build());
 
         this.addRenderableWidget(
-                Button.builder(Component.translatable("screen.radial.editor.cancel"), _ -> this.onClose())
+                Button.builder(Component.translatable("screen.radial.editor.cancel"), btn -> this.onClose())
                         .bounds(this.width / 2 + 4, this.height - 28, BUTTON_WIDTH, 20)
                         .build());
     }

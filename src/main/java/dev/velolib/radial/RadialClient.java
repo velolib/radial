@@ -151,10 +151,19 @@ public class RadialClient implements ClientModInitializer {
         int code = key.getValue();
         if (code == InputConstants.UNKNOWN.getValue()) return false;
 
+        //? if >=26.3 {
         return switch (key.getType()) {
             case MOUSE -> (SDLMouse.SDL_GetMouseState(null, null) & (1 << (code - 1))) != 0;
             case KEYBOARD -> InputConstants.isKeyDown(code);
         };
+        //?} else {
+        /*long handle = Minecraft.getInstance().getWindow().handle();
+        return switch (key.getType()) {
+            case MOUSE -> GLFW.glfwGetMouseButton(handle, code) == GLFW.GLFW_PRESS;
+            case KEYSYM -> GLFW.glfwGetKey(handle, code) == GLFW.GLFW_PRESS;
+            default -> false;
+        };
+        *///?}
     }
 
     @Override

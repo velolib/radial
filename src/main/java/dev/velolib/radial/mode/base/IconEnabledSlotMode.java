@@ -58,7 +58,7 @@ public abstract class IconEnabledSlotMode implements SlotMode {
         if (hasPicker) {
             Button valueBrowseButton = Button.builder(
                             Component.translatable("screen.radial.editor.select"),
-                            _ -> openValuePicker(screen, id -> {
+                            btn -> openValuePicker(screen, id -> {
                                 valueField.setValue(id);
                                 slot.value = id;
                             }))
@@ -112,7 +112,7 @@ public abstract class IconEnabledSlotMode implements SlotMode {
 
         // Browse Button (setValue runs the responder, which updates the slot)
         Button browseIconButton = Button.builder(
-                        Component.translatable("screen.radial.editor.browse"), _ -> Minecraft.getInstance()
+                        Component.translatable("screen.radial.editor.browse"), btn -> Minecraft.getInstance()
                                 .gui
                                 .setScreen(new IconPickerScreen(screen, slot.itemId, iconField::setValue)))
                 .bounds(0, 0, BUTTON_WIDTH, ROW_HEIGHT)
@@ -120,7 +120,7 @@ public abstract class IconEnabledSlotMode implements SlotMode {
         inputRow.addChild(browseIconButton);
 
         // Hand Button
-        Button handButton = Button.builder(Component.translatable("screen.radial.editor.hand"), _ -> {
+        Button handButton = Button.builder(Component.translatable("screen.radial.editor.hand"), btn -> {
                     Minecraft client = Minecraft.getInstance();
                     if (client.player != null && client.level != null) {
                         iconField.setValue(getHandItemId(client.player.getMainHandItem(), client));

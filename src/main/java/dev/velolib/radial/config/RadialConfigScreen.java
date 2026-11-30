@@ -49,14 +49,14 @@ public class RadialConfigScreen {
                                 .name(Component.translatable("screen.radial.config.optimize"))
                                 .description(OptionDescription.of(
                                         Component.translatable("screen.radial.config.optimize.tooltip")))
-                                .action((_, _) -> {
+                                .action((yaclScreen, option) -> {
                                     optimizeSlotTree(config.slots);
                                     RadialConfig.save();
                                 })
                                 .build())
                         .option(Option.<Boolean>createBuilder()
                                 .name(Component.empty())
-                                .binding(false, () -> false, _ -> {})
+                                .binding(false, () -> false, v -> {})
                                 .customController(opt -> createPreviewController(opt, config))
                                 .build())
 
@@ -296,7 +296,7 @@ public class RadialConfigScreen {
                         .name(Component.translatable("screen.radial.config.category.preview"))
                         .option(Option.<Boolean>createBuilder()
                                 .name(Component.empty())
-                                .binding(false, () -> false, _ -> {})
+                                .binding(false, () -> false, v -> {})
                                 .customController(opt -> createPreviewController(opt, config))
                                 .build())
                         .build())

@@ -140,7 +140,7 @@ public abstract class GridIconTab<T> implements IconTab {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         /* Managed by listWidget */
     }
 

@@ -38,9 +38,8 @@ Represent your actions your way. Choose from any item (full NBT support included
 
 ## Version Support & Backports
 
-To keep development focused and maintain a healthy workflow, this mod operates on a **forward-only** development cycle.
+Radial is built for multiple Minecraft versions from a single codebase with [Stonecutter](https://stonecutter.kikugie.dev/).
 
-- **Active Development:** I am currently only developing and testing for the newest targeted Minecraft version. New features, improvements, and bug fixes will only be applied to this latest version.
-- **No Backporting:** I do not backport features or patch bugs for older versions of Minecraft.
-- **Older Releases:** Past versions of the mod will remain available to download for players using older modpacks, but they are provided "as-is" and will not receive further updates.
-- **Community Contributions:** If you are passionate about a specific older version, feel free to fork the repository and submit a Pull Request! I am more than happy to review and accept community-driven backports, bug fixes, or maintenance updates for older versions.
+- **Supported Versions:** 1.21.11, 26.1.2, 26.2 and 26.3. New features and bug fixes are released for all of them at the same time.
+- **Older Versions:** Versions before 1.21.11 aren't supported. Past releases remain available to download for older modpacks, but they are provided "as-is" and will not receive further updates.
+- **Community Contributions:** If you are passionate about a specific older version, feel free to fork the repository and submit a Pull Request! I am more than happy to review and accept community-driven backports, bug fixes, or maintenance updates.

@@ -16,13 +16,20 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.sdl.SDLKeyboard;
 
 public class KeybindSlotMode extends IconEnabledSlotMode {
 
     // Keys the game handles directly instead of through KeyMapping clicks, keyed by keybind ID
     private static final Map<String, Consumer<Minecraft>> SPECIAL_ACTIONS = Map.of(
+            //? if >=26.2 {
             "key.screenshot", client -> Screenshot.grab(client, false),
+            //?} else if >=26.1 {
+            /*"key.screenshot", client -> Screenshot.grab(client.gameDirectory, client.getMainRenderTarget(), message ->
+                    client.execute(() -> client.gui.getChat().addClientSystemMessage(message))),
+            *///?} else {
+            /*"key.screenshot", client -> Screenshot.grab(client.gameDirectory, client.getMainRenderTarget(), message ->
+                    client.execute(() -> client.gui.getChat().addMessage(message))),
+            *///?}
             "key.debug.overlay", client -> client.getDebugOverlay().showDebugScreen());
 
     @Override
@@ -71,9 +78,14 @@ public class KeybindSlotMode extends IconEnabledSlotMode {
 
                 if (slot.value.startsWith("key.debug")) {
                     InputConstants.Key inputKey = ((KeyMappingAccessor) key).getKey();
+                    //? if >=26.3 {
                     int scancode = inputKey.getValue();
-                    int keycode = SDLKeyboard.SDL_GetKeyFromScancode(scancode, (short) 0, false);
+                    int keycode = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(scancode, (short) 0, false);
                     var dummyEvent = new KeyEvent(scancode, keycode, 0);
+                    //?} else {
+                    /*int keyCode = inputKey.getValue();
+                    var dummyEvent = new KeyEvent(keyCode, 0, 0);
+                    *///?}
                     client.keyboardHandler.handleDebugKeys(dummyEvent);
                 }
 

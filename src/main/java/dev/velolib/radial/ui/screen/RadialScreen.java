@@ -76,13 +76,19 @@ public class RadialScreen extends Screen {
         RadialConfig.ActivationMode mode = RadialConfig.INSTANCE.activationMode;
         if (mode == RadialConfig.ActivationMode.SCROLL_CLICK || mode == RadialConfig.ActivationMode.SCROLL_RELEASE) {
             hoveredSlot = 0; // Default to first slot in scroll mode
+            //? if >=26.3 {
             SDLMouse.SDL_HideCursor();
+            //?} else
+            /*GLFW.glfwSetInputMode(minecraft.getWindow().handle(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_HIDDEN);*/
         }
     }
 
     @Override
     public void removed() {
+        //? if >=26.3 {
         SDLMouse.SDL_ShowCursor();
+        //?} else
+        /*GLFW.glfwSetInputMode(minecraft.getWindow().handle(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);*/
         super.removed();
     }
 
@@ -351,9 +357,15 @@ public class RadialScreen extends Screen {
         RadialConfig.ActivationMode mode = RadialConfig.INSTANCE.activationMode;
         if (mode == RadialConfig.ActivationMode.CLICK || mode == RadialConfig.ActivationMode.RELEASE) {
             long windowHandle = minecraft.getWindow().handle();
+            //? if >=26.3 {
             float centerX = minecraft.getWindow().getScreenWidth() / 2.0F;
             float centerY = minecraft.getWindow().getScreenHeight() / 2.0F;
             SDLMouse.SDL_WarpMouseInWindow(windowHandle, centerX, centerY);
+            //?} else {
+            /*double centerX = minecraft.getWindow().getScreenWidth() / 2.0;
+            double centerY = minecraft.getWindow().getScreenHeight() / 2.0;
+            GLFW.glfwSetCursorPos(windowHandle, centerX, centerY);
+            *///?}
         }
     }
 

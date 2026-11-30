@@ -251,8 +251,14 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
     public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         if (this.draggedEntry != null) {
             // Safety net in case the release event never reached the list (e.g. window lost focus).
-            // Queries SDL directly: MouseHandler#isLeftPressed is only updated while no screen is open.
-            if ((SDLMouse.SDL_GetMouseState(null, null) & SDLMouse.SDL_BUTTON_LMASK) == 0) {
+            // Queries the mouse directly: MouseHandler#isLeftPressed is only updated while no screen is open.
+            //? if >=26.3 {
+            boolean released = (SDLMouse.SDL_GetMouseState(null, null) & SDLMouse.SDL_BUTTON_LMASK) == 0;
+            //?} else {
+            /*long window = this.minecraft.getWindow().handle();
+            boolean released = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_RELEASE;
+            *///?}
+            if (released) {
                 this.endDrag();
             } else {
                 this.autoScrollWhileDragging();
@@ -438,7 +444,7 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
                             this.mode,
                             option -> fitToWidth(font, option.getTranslatedName(), TYPE_WIDTH - 18),
                             this::changeMode,
-                            _ -> MacroActionList.this.dropdownHost.onDropdownOpened(this.getTypeDropdown())) {
+                            menu -> MacroActionList.this.dropdownHost.onDropdownOpened(this.getTypeDropdown())) {
                         @Override
                         public void closeMenu() {
                             boolean wasOpen = this.isMenuOpen();
@@ -449,12 +455,12 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
                         }
                     };
 
-            this.pickerButton = Button.builder(Component.literal("..."), _ -> this.openPicker())
+            this.pickerButton = Button.builder(Component.literal("..."), btn -> this.openPicker())
                     .size(PICKER_WIDTH, WIDGET_HEIGHT)
                     .tooltip(Tooltip.create(Component.translatable("screen.radial.editor.select")))
                     .build();
 
-            this.deleteButton = Button.builder(Component.literal("✕"), _ -> removeAction(this))
+            this.deleteButton = Button.builder(Component.literal("✕"), btn -> removeAction(this))
                     .size(DELETE_WIDTH, WIDGET_HEIGHT)
                     .tooltip(Tooltip.create(Component.translatable("screen.radial.macro.remove")))
                     .build();

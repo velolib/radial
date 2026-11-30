@@ -37,7 +37,7 @@ public class ShortcutRegistry {
                     //? if >=26.3 || <26.1 {
                     client.gui.setScreen(new OptionsScreen(parent, client.options));
                     //?} else
-                    /*client.gui.setScreen(new OptionsScreen(parent, client.options, true));*/
+                    // client.gui.setScreen(new OptionsScreen(parent, client.options, true));
                 }));
 
         // Video Settings

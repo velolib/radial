@@ -79,7 +79,7 @@ public class RadialScreen extends Screen {
             //? if >=26.3 {
             SDLMouse.SDL_HideCursor();
             //?} else
-            /*GLFW.glfwSetInputMode(minecraft.getWindow().handle(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_HIDDEN);*/
+            // GLFW.glfwSetInputMode(minecraft.getWindow().handle(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_HIDDEN);
         }
     }
 
@@ -88,7 +88,7 @@ public class RadialScreen extends Screen {
         //? if >=26.3 {
         SDLMouse.SDL_ShowCursor();
         //?} else
-        /*GLFW.glfwSetInputMode(minecraft.getWindow().handle(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);*/
+        // GLFW.glfwSetInputMode(minecraft.getWindow().handle(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
         super.removed();
     }
 

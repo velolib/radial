@@ -10,6 +10,11 @@ plugins {
 // and switch back to the VCS version (see settings.gradle.kts) before committing
 stonecutter active "26.3"
 
+// Publishes the oldest version first, so the newest one ends up on top of Modrinth's version list
+stonecutter tasks {
+    order("publishModrinth")
+}
+
 // See https://stonecutter.kikugie.dev/wiki/config/params
 stonecutter parameters {
     replacements {

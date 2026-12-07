@@ -510,7 +510,7 @@ public class RadialScreen extends Screen {
 
     @Override
     public boolean keyPressed(net.minecraft.client.input.@NonNull KeyEvent event) {
-        // Toggle mode closes on the next hotkey press. The lock keeps it from opening again right away
+        // See mouseClicked
         if (RadialConfig.INSTANCE.toggleMenu && hotkeyReleased && RadialClient.OPEN_RADIAL.matches(event)) {
             RadialClient.lockKey();
             releaseHotkey();

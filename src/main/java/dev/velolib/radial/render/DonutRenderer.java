@@ -397,7 +397,7 @@ public class DonutRenderer implements AutoCloseable {
                 float angleCenter = (float) Mth.atan2(dyCenter, dxCenter);
                 float angularDistanceCenter = (halfSpan - Math.abs(angleCenter)) * distCenter;
 
-                // Early exit: outside this sector's angle, where no sub-sample can have coverage
+                // Outside this sector's angle no sub-sample can have coverage
                 if (angularDistanceCenter < -(aa + 1.0f)) {
                     baseImage.setPixel(x, y, 0x00000000);
                     hotImage.setPixel(x, y, 0x00000000);

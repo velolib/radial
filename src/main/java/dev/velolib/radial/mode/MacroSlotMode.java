@@ -51,7 +51,7 @@ public class MacroSlotMode extends IconEnabledSlotMode {
 
         Button editButton = Button.builder(
                         Component.translatable("screen.radial.editor.macro.edit", slot.macros.size(), MAX_ACTIONS),
-                        _ -> Minecraft.getInstance().gui.setScreen(new MacroEditorScreen(screen, slot)))
+                        btn -> Minecraft.getInstance().gui.setScreen(new MacroEditorScreen(screen, slot)))
                 .bounds(0, 0, width, 20)
                 .build();
         macroGroup.addChild(editButton);

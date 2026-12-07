@@ -49,14 +49,14 @@ public class RadialConfigScreen {
                                 .name(Component.translatable("screen.radial.config.optimize"))
                                 .description(OptionDescription.of(
                                         Component.translatable("screen.radial.config.optimize.tooltip")))
-                                .action((_, _) -> {
+                                .action((yaclScreen, option) -> {
                                     optimizeSlotTree(config.slots);
                                     RadialConfig.save();
                                 })
                                 .build())
                         .option(Option.<Boolean>createBuilder()
                                 .name(Component.empty())
-                                .binding(false, () -> false, _ -> {})
+                                .binding(false, () -> false, v -> {})
                                 .customController(opt -> createPreviewController(opt, config))
                                 .build())
 
@@ -174,6 +174,16 @@ public class RadialConfigScreen {
                                         .controller(BooleanControllerBuilder::create)
                                         .build())
                                 .option(Option.<Boolean>createBuilder()
+                                        .name(Component.translatable("screen.radial.config.draw_slot_backgrounds"))
+                                        .description(OptionDescription.of(Component.translatable(
+                                                "screen.radial.config.draw_slot_backgrounds.tooltip")))
+                                        .binding(
+                                                true,
+                                                () -> config.drawSlotBackgrounds,
+                                                v -> config.drawSlotBackgrounds = v)
+                                        .controller(BooleanControllerBuilder::create)
+                                        .build())
+                                .option(Option.<Boolean>createBuilder()
                                         .name(Component.translatable("screen.radial.config.draw_outer_borders"))
                                         .description(OptionDescription.of(Component.translatable(
                                                 "screen.radial.config.draw_outer_borders.tooltip")))
@@ -279,6 +289,13 @@ public class RadialConfigScreen {
                                                 .formatValue(RadialConfig.ActivationMode::getDisplayName))
                                         .build())
                                 .option(Option.<Boolean>createBuilder()
+                                        .name(Component.translatable("screen.radial.config.toggle_menu"))
+                                        .description(OptionDescription.of(
+                                                Component.translatable("screen.radial.config.toggle_menu.tooltip")))
+                                        .binding(false, () -> config.toggleMenu, v -> config.toggleMenu = v)
+                                        .controller(BooleanControllerBuilder::create)
+                                        .build())
+                                .option(Option.<Boolean>createBuilder()
                                         .name(Component.translatable("screen.radial.config.reset_cursor_on_submenu"))
                                         .description(OptionDescription.of(Component.translatable(
                                                 "screen.radial.config.reset_cursor_on_submenu.tooltip")))
@@ -296,7 +313,7 @@ public class RadialConfigScreen {
                         .name(Component.translatable("screen.radial.config.category.preview"))
                         .option(Option.<Boolean>createBuilder()
                                 .name(Component.empty())
-                                .binding(false, () -> false, _ -> {})
+                                .binding(false, () -> false, v -> {})
                                 .customController(opt -> createPreviewController(opt, config))
                                 .build())
                         .build())
@@ -452,6 +469,10 @@ public class RadialConfigScreen {
 
                 PREVIEW_RENDERER.renderSector(graphics, cx, cy, slotAngle, hoverPush, highlighted, 1.0F, 2.0F);
             }
+        }
+
+        if (!config.drawSlotBackgrounds) {
+            return;
         }
 
         for (int i = 0; i < count; i++) {

@@ -9,7 +9,6 @@ import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -115,7 +114,7 @@ public final class SlotRenderHelper {
                 return new ItemStack(Items.AIR);
             }
 
-            ItemInput result = new ItemParser(client.level.registryAccess()).parse(new StringReader(itemId));
+            var result = new ItemParser(client.level.registryAccess()).parse(new StringReader(itemId));
 
             ItemStack stack = new ItemStack(result.item(), 1);
             stack.applyComponentsAndValidate(result.components());

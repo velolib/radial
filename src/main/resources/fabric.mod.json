@@ -33,14 +33,14 @@
     "radial.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "~26.3",
-    "java": ">=25",
+    "fabricloader": ">=${loader}",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
     "fabric-api": "*"
   },
   "suggests": {
-    "yet_another_config_lib_v3": ">=3.9.7+26.3-fabric",
-    "modmenu": ">=21.0.0",
+    "yet_another_config_lib_v3": ">=${yacl}",
+    "modmenu": ">=${modmenu}",
     "malilib": "*"
   },
   "custom": {

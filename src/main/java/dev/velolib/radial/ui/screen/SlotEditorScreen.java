@@ -123,7 +123,7 @@ public class SlotEditorScreen extends Screen {
         LinearLayout actionGroup = LinearLayout.horizontal().spacing(HORIZ_GAP);
         int actionBtnWidth = (contentWidth - HORIZ_GAP) / 2;
 
-        Button saveButton = Button.builder(Component.translatable("screen.radial.editor.save"), _ -> {
+        Button saveButton = Button.builder(Component.translatable("screen.radial.editor.save"), btn -> {
                     this.isSaved = true;
                     RadialConfig.save();
                     onClose();
@@ -132,7 +132,7 @@ public class SlotEditorScreen extends Screen {
                 .build();
         actionGroup.addChild(saveButton);
 
-        Button cancelButton = Button.builder(Component.translatable("screen.radial.editor.cancel"), _ -> onClose())
+        Button cancelButton = Button.builder(Component.translatable("screen.radial.editor.cancel"), btn -> onClose())
                 .bounds(0, 0, actionBtnWidth, ROW_HEIGHT)
                 .build();
         actionGroup.addChild(cancelButton);
@@ -143,18 +143,18 @@ public class SlotEditorScreen extends Screen {
         LinearLayout managementGroup = LinearLayout.horizontal().spacing(HORIZ_GAP);
         int mgmtBtnWidth = (contentWidth - HORIZ_GAP * 2) / 3;
 
-        Button copyBtn = Button.builder(Component.translatable("screen.radial.editor.copy"), _ -> copyToClipboard())
+        Button copyBtn = Button.builder(Component.translatable("screen.radial.editor.copy"), btn -> copyToClipboard())
                 .bounds(0, 0, mgmtBtnWidth, ROW_HEIGHT)
                 .build();
         managementGroup.addChild(copyBtn);
 
         Button pasteBtn = Button.builder(
-                        Component.translatable("screen.radial.editor.paste"), _ -> pasteFromClipboard())
+                        Component.translatable("screen.radial.editor.paste"), btn -> pasteFromClipboard())
                 .bounds(0, 0, mgmtBtnWidth, ROW_HEIGHT)
                 .build();
         managementGroup.addChild(pasteBtn);
 
-        Button resetBtn = Button.builder(Component.translatable("screen.radial.editor.reset"), _ -> resetSlot())
+        Button resetBtn = Button.builder(Component.translatable("screen.radial.editor.reset"), btn -> resetSlot())
                 .bounds(0, 0, mgmtBtnWidth, ROW_HEIGHT)
                 .build();
         managementGroup.addChild(resetBtn);
@@ -267,8 +267,15 @@ public class SlotEditorScreen extends Screen {
         int iconY = (nameField != null) ? nameField.getY() - SLOT_SIZE - 20 : height / 2 - 110;
 
         // Draw background slot
-        graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED, SlotRenderHelper.SLOT_TEXTURE, centerX - 13, iconY, SLOT_SIZE, SLOT_SIZE);
+        if (RadialConfig.INSTANCE.drawSlotBackgrounds) {
+            graphics.blitSprite(
+                    RenderPipelines.GUI_TEXTURED,
+                    SlotRenderHelper.SLOT_TEXTURE,
+                    centerX - 13,
+                    iconY,
+                    SLOT_SIZE,
+                    SLOT_SIZE);
+        }
 
         SlotRenderHelper.renderSlotIcon(graphics, slot, centerX - 13, iconY, 255);
 

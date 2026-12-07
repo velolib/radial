@@ -151,10 +151,19 @@ public class RadialClient implements ClientModInitializer {
         int code = key.getValue();
         if (code == InputConstants.UNKNOWN.getValue()) return false;
 
+        //? if >=26.3 {
         return switch (key.getType()) {
             case MOUSE -> (SDLMouse.SDL_GetMouseState(null, null) & (1 << (code - 1))) != 0;
             case KEYBOARD -> InputConstants.isKeyDown(code);
         };
+        //?} else {
+        /*long handle = Minecraft.getInstance().getWindow().handle();
+        return switch (key.getType()) {
+            case MOUSE -> GLFW.glfwGetMouseButton(handle, code) == GLFW.GLFW_PRESS;
+            case KEYSYM -> GLFW.glfwGetKey(handle, code) == GLFW.GLFW_PRESS;
+            default -> false;
+        };
+        *///?}
     }
 
     @Override
@@ -183,16 +192,20 @@ public class RadialClient implements ClientModInitializer {
                 RadialScreen.prepareRenderer();
                 sectorTexturesPrepared = true;
             }
-            if (OPEN_RADIAL.isDown()) {
+            boolean clicked = false;
+            while (OPEN_RADIAL.consumeClick()) {
+                clicked = true;
+            }
+
+            // In toggle mode a press that was released within the same tick still counts, some mouse
+            // side buttons only send those
+            if (OPEN_RADIAL.isDown() || (RadialConfig.INSTANCE.toggleMenu && clicked)) {
                 if (!keyLocked && client.gui.screen() == null) {
                     client.gui.setScreen(new RadialScreen());
                 }
             } else {
                 keyLocked = false;
             }
-
-            //noinspection StatementWithEmptyBody
-            while (OPEN_RADIAL.consumeClick()) {}
 
             while (STOP_MACROS.consumeClick()) {
                 int stopped = MacroExecutor.cancelAll();

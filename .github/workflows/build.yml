@@ -1,12 +1,14 @@
 name: Release Build
 on:
-  push:
-    tags: ["v*"] # Triggers only when you push a tag like v1.0.0+26.1.2
+  release:
+    types: [published] # Triggers when a GitHub release is published, its notes become the Modrinth changelog
 
 jobs:
   build:
-    name: Build Tagged Release
+    name: Build and Publish Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Uploads the jars to the release
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
@@ -15,6 +17,17 @@ jobs:
 
       - name: Validate Gradle Wrapper
         uses: gradle/actions/wrapper-validation@v6
+
+      - name: Check Version
+        # Fails early if the tag doesn't match mod.version, e.g. v3.3.0 for 3.3.0
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(grep '^mod.version' stonecutter.properties.toml | cut -d '"' -f 2)
+          if [ "v$version" != "$TAG" ]; then
+            echo "Tag $TAG doesn't match mod.version $version"
+            exit 1
+          fi
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -28,22 +41,38 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'stonecutter.properties.toml') }}
 
       - name: Make Gradle Executable
         run: chmod +x gradlew
 
-      - name: Build JAR
-        run: ./gradlew build --stacktrace --no-daemon
-
-      - name: Clean Extra Artifacts
-        run: |
-          # Cleanup extra jars so only the main production jar gets uploaded
-          rm build/libs/*-sources.jar build/libs/*-dev.jar || true
+      - name: Build JARs
+        # Builds every Minecraft version and collects the production jars in build/libs
+        run: ./gradlew build buildAndCollect --stacktrace --no-daemon
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: radial-${{ github.ref_name }}
+          name: radial-${{ github.event.release.tag_name }}
           path: build/libs/*.jar
           if-no-files-found: error
+
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" build/libs/*.jar --clobber
+
+      - name: Publish to Modrinth
+        # Publishes every version's jar, pre-releases are published as betas
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CHANGELOG: ${{ github.event.release.body }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          # Without a token the plugin does a dry run, which would pass without publishing anything
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo "The MODRINTH_TOKEN secret isn't set"
+            exit 1
+          fi
+          ./gradlew publishMods --stacktrace --no-daemon

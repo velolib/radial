@@ -1,0 +1,41 @@
+# Shared and per-version build properties, see https://stonecutter.kikugie.dev/wiki/config/properties
+# Gradle options stay in gradle.properties
+mod.id = "radial"
+mod.version = "3.3.0"
+mod.group = "dev.velolib.radial"
+
+# check these on https://fabricmc.net/develop
+deps.fabric_loader = "0.20.1"
+
+["1.21.11"]
+# Minecraft range in fabric.mod.json
+mod.mc_compat = "~1.21.11"
+
+deps.fabric_api = "0.141.7+1.21.11"
+deps.yacl = "3.8.2+1.21.11-fabric"
+deps.modmenu = "17.0.1"
+deps.malilib = "0.27.21"
+
+["26.1.2"]
+mod.mc_compat = "~26.1.2"
+
+deps.fabric_api = "0.155.4+26.1.2"
+deps.yacl = "3.9.7+26.1-fabric"
+deps.modmenu = "18.0.2"
+deps.malilib = "0.28.13"
+
+["26.2"]
+mod.mc_compat = "~26.2"
+
+deps.fabric_api = "0.161.1+26.2"
+deps.yacl = "3.9.7+26.2-fabric"
+deps.modmenu = "20.0.4"
+deps.malilib = "0.29.7"
+
+["26.3"]
+mod.mc_compat = "~26.3"
+
+deps.fabric_api = "0.168.0+26.3"
+deps.yacl = "3.9.7+26.3-fabric"
+deps.modmenu = "21.0.2"
+deps.malilib = "0.30.3"

@@ -552,12 +552,12 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
             int right = this.getContentRight();
             int bottom = this.getContentBottom();
 
-            // Row background
-            int background = dragged ? 0xE0202020 : (hovered ? 0x30FFFFFF : 0x18FFFFFF);
-            graphics.fill(left, top, right, bottom, background);
+            // Row background. The dragged row is framed in the row padding, since the widgets cover the content area
             if (dragged) {
-                graphics.fill(left, top, right, top + 1, 0xFFFFFFFF);
-                graphics.fill(left, bottom - 1, right, bottom, 0xFFFFFFFF);
+                graphics.fill(left - 1, top - 1, right + 1, bottom + 1, 0xE0202020);
+                graphics.outline(left - 1, top - 1, right - left + 2, bottom - top + 2, 0xFFFFFFFF);
+            } else {
+                graphics.fill(left, top, right, bottom, hovered ? 0x30FFFFFF : 0x18FFFFFF);
             }
 
             // Drag handle: grip lines + step number

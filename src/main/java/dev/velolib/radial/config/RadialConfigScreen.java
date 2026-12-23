@@ -15,8 +15,8 @@ import java.awt.*;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
@@ -368,8 +368,7 @@ public class RadialConfigScreen {
                         public void setFocused(boolean focused) {}
 
                         @Override
-                        public void extractRenderState(
-                                @NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+                        public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
                             if (showPreview) {
                                 renderPreview(graphics, config);
                             }
@@ -495,7 +494,7 @@ public class RadialConfigScreen {
             int drawOffset = -SLOT_SIZE / 2;
 
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     SlotRenderHelper.SLOT_TEXTURE,
                     drawOffset,
                     drawOffset,
@@ -505,7 +504,7 @@ public class RadialConfigScreen {
 
             if (highlighted) {
                 graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         SlotRenderHelper.SELECTION_TEXTURE,
                         drawOffset,
                         drawOffset,

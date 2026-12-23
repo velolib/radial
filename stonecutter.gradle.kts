@@ -8,7 +8,7 @@ plugins {
 
 // The version currently present in src/. Switch it with the "Set active project to ..." tasks,
 // and switch back to the VCS version (see settings.gradle.kts) before committing
-stonecutter active "26.3"
+stonecutter active "26.4.1"
 
 // Publishes the oldest version first, so the newest one ends up on top of Modrinth's version list
 stonecutter tasks {
@@ -18,6 +18,40 @@ stonecutter tasks {
 // See https://stonecutter.kikugie.dev/wiki/config/params
 stonecutter parameters {
     replacements {
+        // 26.4 moved the mouse position and partial tick into GuiGraphicsExtractor, so the render methods
+        // only take the graphics. These come before the 26.1 renames so the method names below still match.
+        // The lookbehinds keep the method name and graphics parameter out of the match, which leaves
+        // helpers that only take the graphics alone
+        regex(current.parsed >= "26.4") {
+            replace(
+                """(?<=GuiGraphics(?:Extractor)? graphics), int mouseX, int mouseY, float delta(?=\))""", "",
+                """(?<=\b(?:extractRenderState|extractWidgetRenderState|extractContents|extractListItems|extractBackground)\((?:@NonNull )?GuiGraphicsExtractor graphics)(?=\))""",
+                ", int mouseX, int mouseY, float delta",
+            )
+            replace(
+                """(?<=\(graphics), mouseX, mouseY, delta(?=\))""", "",
+                """(?<=\b(?:extractRenderState|extractWidgetRenderState|extractListItems)\(graphics)(?=\))""",
+                ", mouseX, mouseY, delta",
+            )
+            // List entries get whether they're hovered instead
+            replace(
+                """(?<=GuiGraphics(?:Extractor)? graphics), int mouseX, int mouseY, boolean hovered, float delta(?=\))""",
+                ", boolean hovered",
+                """(?<=\bextractContent\((?:@NonNull )?GuiGraphicsExtractor graphics), boolean hovered(?=\))""",
+                ", int mouseX, int mouseY, boolean hovered, float delta",
+            )
+        }
+        string(current.parsed >= "26.4") {
+            replace("import net.minecraft.client.renderer.RenderPipelines;", "import net.minecraft.client.gui.GuiPipeline;")
+            replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+            replace(".isHoveredOrFocused()", ".isHighlighted()")
+            replace("new KeyEvent(scancode, keycode, 0)", "new KeyEvent(scancode, keycode, 0, false)")
+            replace(
+                "import net.minecraft.client.renderer.texture.DynamicTexture;",
+                "import net.minecraft.client.renderer.texture.TextureResources;",
+            )
+        }
+
         // 26.1 renamed GUI rendering to render state extraction, and Fabric API switched to Mojang names
         string(current.parsed >= "26.1") {
             replace("keybinding.v1.KeyBindingHelper", "keymapping.v1.KeyMappingHelper")

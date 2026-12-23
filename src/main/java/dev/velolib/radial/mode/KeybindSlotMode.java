@@ -81,7 +81,7 @@ public class KeybindSlotMode extends IconEnabledSlotMode {
                     //? if >=26.3 {
                     int scancode = inputKey.getValue();
                     int keycode = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(scancode, (short) 0, false);
-                    var dummyEvent = new KeyEvent(scancode, keycode, 0);
+                    var dummyEvent = new KeyEvent(scancode, keycode, 0, false);
                     //?} else {
                     /*int keyCode = inputKey.getValue();
                     var dummyEvent = new KeyEvent(keyCode, 0, 0);

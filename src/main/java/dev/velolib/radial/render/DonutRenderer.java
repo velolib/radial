@@ -10,9 +10,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -89,13 +89,12 @@ public class DonutRenderer implements AutoCloseable {
     /**
      * The registered sector textures of one slot count.
      */
-    private record SectorTextures(Identifier baseTexId, Identifier hotTexId, int texSize, int settingsVersion) {
-        void release() {
-            TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-            textureManager.release(baseTexId);
-            textureManager.release(hotTexId);
-        }
-    }
+    private record SectorTextures(Identifier baseTexId, Identifier hotTexId, int texSize, int settingsVersion) {}
+
+    //? if >=26.4 {
+    // Textures registered from an image aren't owned by the texture manager, so they're freed here
+    private final Map<Identifier, TextureResources> uploadedTextures = new HashMap<>();
+    //?}
 
     public DonutRenderer(String idSuffix) {
         this.idSuffix = idSuffix;
@@ -174,9 +173,39 @@ public class DonutRenderer implements AutoCloseable {
     private void releaseTexturesExcept(int count) {
         textures.entrySet().removeIf(entry -> {
             if (entry.getKey() == count) return false;
-            entry.getValue().release();
+            release(entry.getValue());
             return true;
         });
+    }
+
+    private void release(SectorTextures sectorTextures) {
+        releaseTexture(sectorTextures.baseTexId());
+        releaseTexture(sectorTextures.hotTexId());
+    }
+
+    /**
+     * Registers the image as a texture, replacing the one registered under the same ID. Takes ownership of the image.
+     */
+    private void registerTexture(Identifier id, NativeImage image) {
+        TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+        //? if >=26.4 {
+        try (image) {
+            TextureResources texture = TextureResources.from2dImage(id::toString, image);
+            textureManager.registerProvider(
+                    id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(texture));
+            TextureResources previous = uploadedTextures.put(id, texture);
+            if (previous != null) previous.close();
+        }
+        //?} else
+        // textureManager.register(id, new DynamicTexture(id::toString, image));
+    }
+
+    private void releaseTexture(Identifier id) {
+        Minecraft.getInstance().getTextureManager().release(id);
+        //? if >=26.4 {
+        TextureResources texture = uploadedTextures.remove(id);
+        if (texture != null) texture.close();
+        //?}
     }
 
     /**
@@ -209,7 +238,7 @@ public class DonutRenderer implements AutoCloseable {
             return;
         }
 
-        float clampedEase = Mth.clamp(ease, 0.0f, 1.0f);
+        float clampedEase = Math.clamp(ease, 0.0f, 1.0f);
         if (clampedEase <= 0.0f) {
             return;
         }
@@ -223,10 +252,10 @@ public class DonutRenderer implements AutoCloseable {
         int texSize = current.texSize();
         int offset = -texSize / 2;
         Identifier texture = highlighted ? current.hotTexId() : current.baseTexId();
-        int alpha = Mth.clamp((int) (clampedEase * 255.0f + 0.5f), 0, 255);
+        int alpha = Math.clamp((int) (clampedEase * 255.0f + 0.5f), 0, 255);
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 offset,
                 offset,
@@ -306,15 +335,14 @@ public class DonutRenderer implements AutoCloseable {
                 return;
             }
 
-            // Registering under the same IDs closes this count's outdated textures
+            // Registering under the same IDs frees this count's outdated textures
             Identifier baseTexId =
                     Identifier.fromNamespaceAndPath("radial", "sector_base_" + this.idSuffix + "_" + count);
             Identifier hotTexId =
                     Identifier.fromNamespaceAndPath("radial", "sector_hot_" + this.idSuffix + "_" + count);
 
-            TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-            textureManager.register(baseTexId, new DynamicTexture(baseTexId::toString, images[0]));
-            textureManager.register(hotTexId, new DynamicTexture(hotTexId::toString, images[1]));
+            registerTexture(baseTexId, images[0]);
+            registerTexture(hotTexId, images[1]);
 
             this.textures.put(count, new SectorTextures(baseTexId, hotTexId, targetTexSize, version));
             this.generating = false;
@@ -441,13 +469,13 @@ public class DonutRenderer implements AutoCloseable {
                             inOverlapZone = centerInOverlapZone;
                         } else {
                             float edgeDistance = angularDistance - halfGap;
-                            angularAlpha = smoothstep(Mth.clamp(edgeDistance / aa, 0.0f, 1.0f));
+                            angularAlpha = smoothstep(Math.clamp(edgeDistance / aa, 0.0f, 1.0f));
                         }
 
                         if (angularAlpha <= 0.0f) continue;
 
                         float radialDistance = Math.min(dist - innerR, outerR - dist);
-                        float radialAlpha = smoothstep(Mth.clamp(radialDistance / aa, 0.0f, 1.0f));
+                        float radialAlpha = smoothstep(Math.clamp(radialDistance / aa, 0.0f, 1.0f));
 
                         if (radialAlpha <= 0.0f) continue;
 
@@ -490,10 +518,10 @@ public class DonutRenderer implements AutoCloseable {
                     baseImage.setPixel(x, y, 0x00000000);
                 } else {
                     float denominator = baseAlphaTotal * AA_SAMPLES;
-                    int alpha = Mth.clamp((int) (baseAlphaTotal * 255.0f + 0.5f), 0, 255);
-                    int r = Mth.clamp((int) (baseRTotal / denominator + 0.5f), 0, 255);
-                    int g = Mth.clamp((int) (baseGTotal / denominator + 0.5f), 0, 255);
-                    int b = Mth.clamp((int) (baseBTotal / denominator + 0.5f), 0, 255);
+                    int alpha = Math.clamp((int) (baseAlphaTotal * 255.0f + 0.5f), 0, 255);
+                    int r = Math.clamp((int) (baseRTotal / denominator + 0.5f), 0, 255);
+                    int g = Math.clamp((int) (baseGTotal / denominator + 0.5f), 0, 255);
+                    int b = Math.clamp((int) (baseBTotal / denominator + 0.5f), 0, 255);
 
                     int outColor = (alpha << 24) | (r << 16) | (g << 8) | b;
                     baseImage.setPixelABGR(x, y, toABGR(outColor));
@@ -504,10 +532,10 @@ public class DonutRenderer implements AutoCloseable {
                     hotImage.setPixel(x, y, 0x00000000);
                 } else {
                     float denominator = hotAlphaTotal * AA_SAMPLES;
-                    int alpha = Mth.clamp((int) (hotAlphaTotal * 255.0f + 0.5f), 0, 255);
-                    int r = Mth.clamp((int) (hotRTotal / denominator + 0.5f), 0, 255);
-                    int g = Mth.clamp((int) (hotGTotal / denominator + 0.5f), 0, 255);
-                    int b = Mth.clamp((int) (hotBTotal / denominator + 0.5f), 0, 255);
+                    int alpha = Math.clamp((int) (hotAlphaTotal * 255.0f + 0.5f), 0, 255);
+                    int r = Math.clamp((int) (hotRTotal / denominator + 0.5f), 0, 255);
+                    int g = Math.clamp((int) (hotGTotal / denominator + 0.5f), 0, 255);
+                    int b = Math.clamp((int) (hotBTotal / denominator + 0.5f), 0, 255);
 
                     int outColor = (alpha << 24) | (r << 16) | (g << 8) | b;
                     hotImage.setPixelABGR(x, y, toABGR(outColor));
@@ -524,7 +552,7 @@ public class DonutRenderer implements AutoCloseable {
      * @return The smoothed output.
      */
     private float smoothstep(float t) {
-        t = Mth.clamp(t, 0.0f, 1.0f);
+        t = Math.clamp(t, 0.0f, 1.0f);
         return t * t * (3.0f - 2.0f * t);
     }
 
@@ -543,7 +571,7 @@ public class DonutRenderer implements AutoCloseable {
      */
     @Override
     public void close() {
-        textures.values().forEach(SectorTextures::release);
+        textures.values().forEach(this::release);
         textures.clear();
         currentCount = -1;
 

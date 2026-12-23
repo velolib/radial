@@ -181,11 +181,19 @@ public class RadialClient implements ClientModInitializer {
         }
 
         // REGISTER HUD & EVENTS
-        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (graphics, tracker) -> {
+        //? if >=26.4 {
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> graphics -> {
+            if (!(Minecraft.getInstance().gui.screen() instanceof RadialScreen)) {
+                original.extractRenderState(graphics);
+            }
+        });
+        //?} else {
+        /*HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (graphics, tracker) -> {
             if (!(Minecraft.getInstance().gui.screen() instanceof RadialScreen)) {
                 original.extractRenderState(graphics, tracker);
             }
         });
+        *///?}
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!sectorTexturesPrepared && client.level != null) {

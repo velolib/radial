@@ -40,6 +40,6 @@ Represent your actions your way. Choose from any item (full NBT support included
 
 Radial is built for multiple Minecraft versions from a single codebase with [Stonecutter](https://stonecutter.kikugie.dev/).
 
-- **Supported Versions:** 1.21.11, 26.1.2, 26.2 and 26.3. New features and bug fixes are released for all of them at the same time.
+- **Supported Versions:** 1.21.11, 26.1.2, 26.2, 26.3 and 26.4.1. New features and bug fixes are released for all of them at the same time.
 - **Older Versions:** Versions before 1.21.11 aren't supported. Past releases remain available to download for older modpacks, but they are provided "as-is" and will not receive further updates.
 - **Community Contributions:** If you are passionate about a specific older version, feel free to fork the repository and submit a Pull Request! I am more than happy to review and accept community-driven backports, bug fixes, or maintenance updates.

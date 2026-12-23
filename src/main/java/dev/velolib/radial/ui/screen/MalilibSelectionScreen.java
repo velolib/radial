@@ -166,7 +166,7 @@ public class MalilibSelectionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         graphics.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
 
         if (actionsByMod.isEmpty()) {
@@ -178,7 +178,7 @@ public class MalilibSelectionScreen extends Screen {
                     0xFF555555);
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     @Override
@@ -211,8 +211,7 @@ public class MalilibSelectionScreen extends Screen {
         }
 
         @Override
-        public void extractContent(
-                GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             Minecraft client = Minecraft.getInstance();
 
             int left = getContentX();

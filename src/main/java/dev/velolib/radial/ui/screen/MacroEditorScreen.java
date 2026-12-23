@@ -111,16 +111,28 @@ public class MacroEditorScreen extends Screen implements MacroActionList.Dropdow
     // --- Rendering ---
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        //? if >=26.4 {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        //?}
         graphics.fillGradient(0, 0, this.width, this.height, 0xC0101010, 0xD0101010);
 
         // Hide hover effects underneath the open dropdown menu
         DropdownMenuWidget<SlotMode> menu = this.getOpenMenu();
         boolean hoveringMenu = menu != null && menu.isMouseOver(mouseX, mouseY);
-        int passMouseX = hoveringMenu ? -999 : mouseX;
+        //? if >=26.4 {
+        if (hoveringMenu) {
+            graphics.extractWithoutMouse(() -> super.extractRenderState(graphics));
+        } else {
+            super.extractRenderState(graphics);
+        }
+        //?} else {
+        /*int passMouseX = hoveringMenu ? -999 : mouseX;
         int passMouseY = hoveringMenu ? -999 : mouseY;
 
         super.extractRenderState(graphics, passMouseX, passMouseY, delta);
+        *///?}
 
         graphics.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
 
@@ -150,7 +162,7 @@ public class MacroEditorScreen extends Screen implements MacroActionList.Dropdow
 
         if (menu != null) {
             graphics.nextStratum();
-            menu.extractRenderState(graphics, mouseX, mouseY, delta);
+            menu.extractRenderState(graphics);
         }
     }
 

@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -232,8 +232,7 @@ public final class SlotRenderHelper {
             effect.ifPresent(value -> {
                 // Drawn at the sprite's native 18px so it stays crisp
                 int offset = (size - 18) / 2;
-                graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED, effectSprite(id), x + offset, y + offset, 18, 18, argb);
+                graphics.blitSprite(GuiPipeline.TEXTURED, effectSprite(id), x + offset, y + offset, 18, 18, argb);
             });
             return;
         }

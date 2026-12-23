@@ -140,7 +140,7 @@ public abstract class GridIconTab<T> implements IconTab {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         /* Managed by listWidget */
     }
 
@@ -226,9 +226,8 @@ public abstract class GridIconTab<T> implements IconTab {
         }
 
         @Override
-        public void extractWidgetRenderState(
-                @NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-            super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+        public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+            super.extractWidgetRenderState(graphics);
 
             Font font = Minecraft.getInstance().font;
 
@@ -253,8 +252,11 @@ public abstract class GridIconTab<T> implements IconTab {
         }
 
         @Override
-        public void extractContent(
-                @NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(@NonNull GuiGraphicsExtractor graphics, boolean hovered) {
+            //? if >=26.4 {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
+            //?}
             int left = getContentX();
             int top = getContentY();
 

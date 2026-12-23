@@ -14,7 +14,7 @@ public interface IconTab {
     void setup(int width, int height, Consumer<Renderable> addRenderable, Consumer<GuiEventListener> addWidget);
 
     // Render custom backgrounds or overlays (like the inventory tab does)
-    void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta);
+    void extractRenderState(GuiGraphicsExtractor graphics);
 
     boolean mouseClicked(double mouseX, double mouseY, int button);
 

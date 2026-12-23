@@ -25,7 +25,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 import org.lwjgl.sdl.SDLMouse;
 
@@ -166,7 +165,9 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
      * The Y position of the floating dragged row, kept inside the visible list area.
      */
     private int getDraggedRowY() {
-        return (int) Mth.clamp(this.dragMouseY - this.dragGrabOffset, this.getY(), this.getBottom() - ROW_HEIGHT);
+        // Not Math.clamp, which throws when the list is shorter than a row
+        double y = Math.min(this.dragMouseY - this.dragGrabOffset, this.getBottom() - ROW_HEIGHT);
+        return (int) Math.max(y, this.getY());
     }
 
     /**
@@ -177,7 +178,7 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
         if (from < 0) return;
 
         double center = this.getDraggedRowY() + ROW_HEIGHT / 2.0;
-        int target = Mth.clamp(
+        int target = Math.clamp(
                 (int) Math.floor((center - this.getRowTop(0)) / ROW_HEIGHT),
                 0,
                 this.getActionCount() - 1); // Never below the "Add Action" row
@@ -248,7 +249,11 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
     // --- Rendering ---
 
     @Override
-    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        //? if >=26.4 {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        //?}
         if (this.draggedEntry != null) {
             // Safety net in case the release event never reached the list (e.g. window lost focus).
             // Queries the mouse directly: MouseHandler#isLeftPressed is only updated while no screen is open.
@@ -265,7 +270,7 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
             }
         }
 
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+        super.extractWidgetRenderState(graphics);
 
         if (this.draggedEntry != null) {
             graphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -278,9 +283,9 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
     }
 
     @Override
-    protected void extractListItems(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractListItems(@NonNull GuiGraphicsExtractor graphics) {
         if (this.draggedEntry == null) {
-            super.extractListItems(graphics, mouseX, mouseY, delta);
+            super.extractListItems(graphics);
             return;
         }
 
@@ -289,7 +294,10 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
             if (row == this.draggedEntry) {
                 this.draggedEntry.extractPlaceholder(graphics);
             } else if (row.getY() + row.getHeight() >= this.getY() && row.getY() <= this.getBottom()) {
-                row.extractContent(graphics, -1, -1, false, delta);
+                //? if >=26.4 {
+                graphics.extractWithoutMouse(() -> row.extractContent(graphics, false));
+                //?} else
+                // row.extractContent(graphics, -1, -1, false, delta);
             }
         }
 
@@ -297,7 +305,10 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
         graphics.nextStratum();
         int restingY = this.draggedEntry.getY();
         this.draggedEntry.setY(this.getDraggedRowY());
-        this.draggedEntry.extractContent(graphics, -1, -1, true, delta);
+        //? if >=26.4 {
+        graphics.extractWithoutMouse(() -> this.draggedEntry.extractContent(graphics, true));
+        //?} else
+        // this.draggedEntry.extractContent(graphics, -1, -1, true, delta);
         this.draggedEntry.setY(restingY);
     }
 
@@ -313,12 +324,11 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
         private final AddActionButton button = new AddActionButton();
 
         @Override
-        public void extractContent(
-                @NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(@NonNull GuiGraphicsExtractor graphics, boolean hovered) {
             this.button.active = MacroActionList.this.canAddAction();
             this.button.setPosition(this.getContentX(), this.getContentY());
             this.button.setSize(this.getContentWidth(), this.getContentHeight());
-            this.button.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.button.extractRenderState(graphics);
         }
 
         @Override
@@ -344,10 +354,10 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
         }
 
         @Override
-        protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        protected void extractContents(@NonNull GuiGraphicsExtractor graphics) {
             Font font = MacroActionList.this.minecraft.font;
             boolean enabled = this.active;
-            boolean highlighted = enabled && this.isHoveredOrFocused();
+            boolean highlighted = enabled && this.isHighlighted();
 
             int left = this.getX();
             int top = this.getY();
@@ -542,8 +552,7 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
         }
 
         @Override
-        public void extractContent(
-                @NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(@NonNull GuiGraphicsExtractor graphics, boolean hovered) {
             Font font = MacroActionList.this.minecraft.font;
             boolean dragged = this == MacroActionList.this.draggedEntry;
 
@@ -561,7 +570,10 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
             }
 
             // Drag handle: grip lines + step number
-            boolean handleActive = dragged || this.isOverHandle(mouseX, mouseY);
+            //? if >=26.4 {
+            boolean handleActive = dragged || this.isOverHandle(graphics.mouseX(), graphics.mouseY());
+            //?} else
+            // boolean handleActive = dragged || this.isOverHandle(mouseX, mouseY);
             int gripColor = handleActive ? 0xFFFFFFFF : 0xFF808080;
             int centerY = top + (bottom - top) / 2;
             for (int line = -3; line <= 3; line += 3) {
@@ -585,12 +597,12 @@ public class MacroActionList extends ContainerObjectSelectionList<MacroActionLis
             this.pickerButton.setPosition(pickerX, top);
             this.deleteButton.setPosition(deleteX, top);
 
-            this.typeDropdown.extractRenderState(graphics, mouseX, mouseY, delta);
-            this.valueBox.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.typeDropdown.extractRenderState(graphics);
+            this.valueBox.extractRenderState(graphics);
             if (hasPicker) {
-                this.pickerButton.extractRenderState(graphics, mouseX, mouseY, delta);
+                this.pickerButton.extractRenderState(graphics);
             }
-            this.deleteButton.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.deleteButton.extractRenderState(graphics);
 
             // Unit suffix for delays
             if (this.isDelay() && !this.valueBox.getValue().isEmpty()) {

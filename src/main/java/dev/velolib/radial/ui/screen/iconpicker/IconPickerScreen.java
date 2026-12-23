@@ -108,7 +108,10 @@ public class IconPickerScreen extends Screen {
 
         // The field is recreated on every init, so the query already starts empty; calling setValue here would
         // re-run the search and throw away the tab's scroll to the current icon
-        searchField.visible = currentTab.showSearchBar();
+        //? if >=26.4 {
+        searchField.setVisible(currentTab.showSearchBar());
+        //?} else
+        // searchField.visible = currentTab.showSearchBar();
         setInitialFocus(searchField);
     }
 
@@ -118,13 +121,13 @@ public class IconPickerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         graphics.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
 
         // Let the tab render its background/custom UI
-        currentTab.extractRenderState(graphics, mouseX, mouseY, delta);
+        currentTab.extractRenderState(graphics);
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     @Override
@@ -153,7 +156,7 @@ public class IconPickerScreen extends Screen {
         boolean handled = super.mouseClicked(click, doubled);
 
         // Right-clicking to favorite focuses the icon list; hand focus back so typing keeps searching
-        if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT && searchField != null && searchField.visible) {
+        if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT && searchField != null && currentTab.showSearchBar()) {
             setFocused(searchField);
         }
 

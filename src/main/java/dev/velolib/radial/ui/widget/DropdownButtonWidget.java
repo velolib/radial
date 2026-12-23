@@ -6,10 +6,10 @@ import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -115,7 +115,7 @@ public class DropdownButtonWidget<T> extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
@@ -128,12 +128,7 @@ public class DropdownButtonWidget<T> extends AbstractWidget {
          * Button background.
          */
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
-                currentSprite,
-                this.getX(),
-                this.getY(),
-                this.getWidth(),
-                this.getHeight());
+                GuiPipeline.TEXTURED, currentSprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 
         int textColor = this.active ? 0xFFFFFFFF : 0xFFA0A0A0;
 

@@ -9,6 +9,7 @@ import dev.velolib.radial.ui.widget.DropdownButtonWidget;
 import dev.velolib.radial.ui.widget.DropdownMenuWidget;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -17,7 +18,6 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
@@ -256,7 +256,11 @@ public class SlotEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        //? if >=26.4 {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        //?}
         graphics.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
 
         int centerX = width / 2;
@@ -269,12 +273,7 @@ public class SlotEditorScreen extends Screen {
         // Draw background slot
         if (RadialConfig.INSTANCE.drawSlotBackgrounds) {
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
-                    SlotRenderHelper.SLOT_TEXTURE,
-                    centerX - 13,
-                    iconY,
-                    SLOT_SIZE,
-                    SLOT_SIZE);
+                    GuiPipeline.TEXTURED, SlotRenderHelper.SLOT_TEXTURE, centerX - 13, iconY, SLOT_SIZE, SLOT_SIZE);
         }
 
         SlotRenderHelper.renderSlotIcon(graphics, slot, centerX - 13, iconY, 255);
@@ -284,13 +283,21 @@ public class SlotEditorScreen extends Screen {
                 && this.modeDropdown.isMenuOpen()
                 && this.modeDropdown.getActiveMenu().isMouseOver(mouseX, mouseY);
 
-        int passMouseX = hoveringMenu ? -999 : mouseX;
+        //? if >=26.4 {
+        if (hoveringMenu) {
+            graphics.extractWithoutMouse(() -> super.extractRenderState(graphics));
+        } else {
+            super.extractRenderState(graphics);
+        }
+        //?} else {
+        /*int passMouseX = hoveringMenu ? -999 : mouseX;
         int passMouseY = hoveringMenu ? -999 : mouseY;
 
         super.extractRenderState(graphics, passMouseX, passMouseY, delta);
+        *///?}
 
         if (hoveringMenu) {
-            this.modeDropdown.getActiveMenu().extractRenderState(graphics, mouseX, mouseY, delta);
+            this.modeDropdown.getActiveMenu().extractRenderState(graphics);
         }
     }
 

@@ -5,13 +5,12 @@ import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
 public class DropdownMenuWidget<T> extends AbstractWidget {
@@ -80,7 +79,7 @@ public class DropdownMenuWidget<T> extends AbstractWidget {
 
         this.scrollAmount -= scrollY * this.itemHeight;
 
-        this.scrollAmount = Mth.clamp(this.scrollAmount, 0, maxScroll);
+        this.scrollAmount = Math.clamp(this.scrollAmount, 0, maxScroll);
 
         return true;
     }
@@ -118,7 +117,11 @@ public class DropdownMenuWidget<T> extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        //? if >=26.4 {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        //?}
 
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
@@ -127,12 +130,7 @@ public class DropdownMenuWidget<T> extends AbstractWidget {
          * Dropdown background/border.
          */
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
-                SPRITE_HIGHLIGHTED,
-                this.getX(),
-                this.getY(),
-                this.getWidth(),
-                this.getHeight());
+                GuiPipeline.TEXTURED, SPRITE_HIGHLIGHTED, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 
         /*
          * Clip item rendering to the dropdown bounds.
@@ -167,12 +165,7 @@ public class DropdownMenuWidget<T> extends AbstractWidget {
              */
             if (isItemHovered) {
                 graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
-                        SPRITE_HIGHLIGHTED,
-                        this.getX(),
-                        itemY,
-                        this.getWidth(),
-                        this.itemHeight);
+                        GuiPipeline.TEXTURED, SPRITE_HIGHLIGHTED, this.getX(), itemY, this.getWidth(), this.itemHeight);
             }
 
             Component text = this.labelMapper.apply(option);

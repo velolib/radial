@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -98,7 +98,11 @@ public class InventoryIconTab implements IconTab {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        //? if >=26.4 {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        //?}
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 
@@ -108,17 +112,7 @@ public class InventoryIconTab implements IconTab {
         Component infoText = Component.translatable("screen.radial.editor.icon_picker.inventory.info");
         graphics.text(mc.font, infoText, screenWidth / 2 - mc.font.width(infoText) / 2, bgY - 15, 0xFFAAAAAA);
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
-                INVENTORY_TEXTURE,
-                bgX,
-                bgY,
-                0,
-                0,
-                INV_WIDTH,
-                INV_HEIGHT,
-                256,
-                256,
-                0xFFFFFFFF);
+                GuiPipeline.TEXTURED, INVENTORY_TEXTURE, bgX, bgY, 0, 0, INV_WIDTH, INV_HEIGHT, 256, 256, 0xFFFFFFFF);
 
         for (InvSlot slot : SLOTS) {
             int x = bgX + slot.x();

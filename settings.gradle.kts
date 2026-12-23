@@ -17,8 +17,8 @@ stonecutter {
     create(rootProject) {
         // Each entry is the version the mod is compiled against. The supported range is
         // set per version by `mod.mc_compat` in stonecutter.properties.toml
-        versions("1.21.11", "26.1.2", "26.2", "26.3")
-        vcsVersion = "26.3"
+        versions("1.21.11", "26.1.2", "26.2", "26.3", "26.4.1")
+        vcsVersion = "26.4.1"
     }
 }
 

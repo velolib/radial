@@ -13,11 +13,10 @@ import java.util.Deque;
 import java.util.List;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.NonNull;
@@ -140,7 +139,11 @@ public class RadialScreen extends Screen {
     // --- Render Loop ---
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        //? if >=26.4 {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        //?}
         RadialConfig config = RadialConfig.INSTANCE;
         RadialConfig.ActivationMode mode = config.activationMode;
         boolean isScrollMode =
@@ -195,7 +198,7 @@ public class RadialScreen extends Screen {
                 pushAnim[i] = (i == hoveredSlot) ? 1.0F : 0.0F;
             }
         } else {
-            float step = Mth.clamp(dt / hoverDuration, 0.0F, 1.0F);
+            float step = Math.clamp(dt / hoverDuration, 0.0F, 1.0F);
             for (int i = 0; i < renderCount; i++) {
                 float target = (i == hoveredSlot) ? 1.0F : 0.0F;
                 if (pushAnim[i] < target) pushAnim[i] = Math.min(target, pushAnim[i] + step);
@@ -224,7 +227,7 @@ public class RadialScreen extends Screen {
             if (revealProgress <= 0.0F) continue;
 
             float revealEase = easeOutQuint(revealProgress);
-            int revealAlpha = Mth.clamp((int) (revealEase * 255.0F + 0.5F), 0, 255);
+            int revealAlpha = Math.clamp((int) (revealEase * 255.0F + 0.5F), 0, 255);
             if (revealAlpha <= 0) continue;
 
             float smoothedHover = easeOutCubic(pushAnim[i]);
@@ -246,7 +249,7 @@ public class RadialScreen extends Screen {
 
             if (config.drawSlotBackgrounds) {
                 graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         SlotRenderHelper.SLOT_TEXTURE,
                         drawOffset,
                         drawOffset,
@@ -255,7 +258,7 @@ public class RadialScreen extends Screen {
                         color);
                 if (i == hoveredSlot) {
                     graphics.blitSprite(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             SlotRenderHelper.SELECTION_TEXTURE,
                             drawOffset,
                             drawOffset,
@@ -290,13 +293,13 @@ public class RadialScreen extends Screen {
             }
 
             if (!name.isEmpty()) {
-                int alpha = Mth.clamp((int) (easeOutQuint(getGlobalRevealProgress(config)) * 255.0F + 0.5F), 0, 255);
+                int alpha = Math.clamp((int) (easeOutQuint(getGlobalRevealProgress(config)) * 255.0F + 0.5F), 0, 255);
                 graphics.text(
                         font, Component.nullToEmpty(name), cx - font.width(name) / 2, cy - 4, (alpha << 24) | 0xFFFFFF);
             }
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     // --- Math & Animations ---
@@ -318,14 +321,14 @@ public class RadialScreen extends Screen {
         RadialConfig.RevealAnimation animation = config.revealAnimation;
 
         if (animation == RadialConfig.RevealAnimation.ZOOM || count <= 1) {
-            return Mth.clamp((float) (menuElapsedSeconds / totalDuration), 0.0F, 1.0F);
+            return Math.clamp((float) (menuElapsedSeconds / totalDuration), 0.0F, 1.0F);
         }
 
         int staggerCount = (animation == RadialConfig.RevealAnimation.STAGGERED_BOTH) ? (count / 2) + 1 : count;
         float step = totalDuration * STAGGER_STEP_FRACTION / (staggerCount - 1);
         float elementDuration = Math.max(0.001F, totalDuration - step * (staggerCount - 1));
 
-        return Mth.clamp(
+        return Math.clamp(
                 ((float) menuElapsedSeconds - (step * getStaggerIndex(index, count, animation))) / elementDuration,
                 0.0F,
                 1.0F);
@@ -333,17 +336,17 @@ public class RadialScreen extends Screen {
 
     public float getGlobalRevealProgress(RadialConfig config) {
         if (config.revealDurationMs <= 0) return 1.0F;
-        return Mth.clamp((float) (revealElapsedSeconds / (config.revealDurationMs / 1000.0F)), 0.0F, 1.0F);
+        return Math.clamp((float) (revealElapsedSeconds / (config.revealDurationMs / 1000.0F)), 0.0F, 1.0F);
     }
 
     public float easeOutQuint(float value) {
-        value = Mth.clamp(value, 0.0F, 1.0F);
+        value = Math.clamp(value, 0.0F, 1.0F);
         float inverse = 1.0F - value;
         return 1.0F - inverse * inverse * inverse * inverse * inverse;
     }
 
     public float easeOutCubic(float value) {
-        value = Mth.clamp(value, 0.0F, 1.0F);
+        value = Math.clamp(value, 0.0F, 1.0F);
         float inverse = 1.0F - value;
         return 1.0F - inverse * inverse * inverse;
     }
@@ -540,7 +543,7 @@ public class RadialScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
         // Intentionally skip super.extractBackground to remove the dark gradient
 
         if (RadialConfig.INSTANCE.enableBackgroundBlur) {
